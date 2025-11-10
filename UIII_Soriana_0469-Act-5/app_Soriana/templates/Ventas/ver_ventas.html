@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Ver Ventas - Soriana{% endblock %}
+
+{% block content %}
+<div class="card shadow p-4 mb-4 bg-white rounded">
+    <div class="card-header bg-info text-white text-center rounded-top d-flex justify-content-between align-items-center">
+        <h2 class="mb-0"><i class="fas fa-receipt me-2"></i> Registro de Ventas</h2>
+        <a href="{% url 'agregar_venta' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus-circle me-1"></i> Registrar Venta</a>
+    </div>
+    <div class="card-body">
+        {% if not ventas %}
+            <div class="alert alert-info text-center" role="alert">
+                No hay ventas registradas. ¡Empieza registrando una!
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID Venta</th>
+                            <th>Fecha</th>
+                            <th>Empleado</th>
+                            <th>Clientes</th>
+                            <th>Monto Total</th>
+                            <th>Método Pago</th>
+                            <th>Descuento</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venta in ventas %}
+                        <tr>
+                            <td>{{ venta.id }}</td>
+                            <td>{{ venta.fecha_venta|date:"d M, Y" }}</td>
+                            <td>{{ venta.empleado.nombre }} {{ venta.empleado.apellido }}</td>
+                            <td>
+                                {% for cliente in venta.clientes.all %}
+                                    <span class="badge bg-secondary">{{ cliente.nombre }} {{ cliente.apellido }}</span>{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    N/A
+                                {% endfor %}
+                            </td>
+                            <td>${{ venta.monto_total|floatformat:2 }}</td>
+                            <td>{{ venta.metodo_pago }}</td>
+                            <td>${{ venta.descuento|floatformat:2 }}</td>
+                            <td><span class="badge bg-success">{{ venta.estado_venta }}</span></td>
+                            <td>
+                                <div class="btn-group" role="group" aria-label="Acciones de Venta">
+                                    <a href="{% url 'actualizar_venta' venta.pk %}" class="btn btn-info btn-sm" title="Editar"><i class="fas fa-edit"></i></a>
+                                    <a href="{% url 'borrar_venta' venta.pk %}" class="btn btn-danger btn-sm" title="Eliminar"><i class="fas fa-trash-alt"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
